@@ -22,3 +22,14 @@ test('rejects unsupported lengths, empty roles, and oversized input',()=>{
 test('demo coaching remains explicitly illustrative and does not invent metrics',()=>{
  const f=demoFeedback();assert.match(f.improvement,/not an assessment/);assert.match(f.revision,/\[an outcome/);assert.ok(Object.values(f).every(x=>typeof x!=='number'||(x>=1&&x<=5)));
 });
+
+test('practice score emphasizes relevance and supporting detail while demo scores stay familiar', async () => {
+ const { practiceScore } = await import('../lib/practice-score.ts');
+ const base = demoFeedback();
+ const strongContent = { ...base, relevance: 5, examples: 5, clarity: 1, structure: 1 };
+ const weakContent = { ...base, relevance: 1, examples: 1, clarity: 5, structure: 5 };
+ assert.equal(practiceScore([strongContent], false), 72);
+ assert.equal(practiceScore([weakContent], false), 48);
+ assert.equal(practiceScore([strongContent, weakContent], false), 60);
+ assert.equal(practiceScore([base], true), 70);
+});

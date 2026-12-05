@@ -20,3 +20,34 @@
 .setup-form .url-import-row input{min-width:0;margin:0;flex:1;font-size:11px;background:white}.url-import-row .button{min-height:40px;padding:9px 13px;font-size:11px;gap:7px;flex-shrink:0}
 .setup-form textarea:disabled{background:#f2eff7;color:#8c8199;cursor:wait}
 @media(max-width:480px){.import-box{padding:15px 13px}.url-import-row{flex-wrap:wrap}.setup-form .url-import-row input{width:100%;flex-basis:100%}.url-import-row .button{width:100%}}
+
+.dictation-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-top:14px}
+.dictation-status,.dictation-help{color:var(--muted);font-size:11px}
+.dictation-help,.dictation-controls .import-error{flex-basis:100%}
+
+.progress-insights{padding:clamp(16px,4vw,28px);margin:20px 0 26px}
+.progress-insights h2,.progress-history-title{font-size:19px;font-weight:600}
+.progress-insights h3{font-size:16px;font-weight:600;margin:20px 0 6px}
+.progress-insights p,.progress-filter{font-size:12px;line-height:1.6;color:var(--muted)}
+.progress-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.progress-stats>div{padding:10px;background:var(--lavender);border-radius:7px}
+.progress-stats dt{font-size:11px;color:var(--muted)}
+.progress-stats dd{margin:4px 0 0;font-size:clamp(16px,3vw,24px);color:var(--purple);font-weight:550}
+.progress-stats small{font-size:11px}
+.progress-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.progress-filter select{max-width:100%;border:1px solid var(--border);border-radius:6px;padding:6px 8px;background:white;color:var(--navy)}
+.progress-score-list{display:grid;gap:8px;list-style:none;padding:0;margin:16px 0}
+.progress-score-list li{display:grid;grid-template-columns:minmax(95px,auto) minmax(40px,1fr) 28px;gap:10px;align-items:center;font-size:11px}
+.progress-score-list .metric-track{margin:0}
+.progress-score-list strong{text-align:right;color:var(--purple)}
+.progress-rubric{width:100%;border-collapse:collapse;font-size:12px}
+.progress-rubric caption{text-align:left;font-weight:600;padding:4px 0 8px}
+.progress-rubric th,.progress-rubric td{text-align:right;border-bottom:1px solid var(--border);padding:8px 3px}
+.progress-rubric th:first-child{text-align:left}
+.progress-history-title{margin-bottom:12px}
+
+.saved-positions{margin:22px 0}
+.saved-positions ul{list-style:none;padding:0}
+.saved-positions>p{font-size:12px;color:var(--muted)}
+.saved-position-description{line-height:1.5;overflow-wrap:anywhere}
+.reuse-resume{margin-bottom:8px}

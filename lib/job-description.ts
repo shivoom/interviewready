@@ -1,5 +1,36 @@
 import { load } from 'cheerio';
 import ipaddr from 'ipaddr.js';
+import { z } from 'zod';
+
+const unreadable = 'No readable job description was found. This page may require sign-in or JavaScript. Paste the job description below.';
+const greenhousePosting = z.object({ title: z.string(), content: z.string() });
+
+export function greenhouseJobApi(url: URL): URL | undefined {
+  if (!['boards.greenhouse.io', 'job-boards.greenhouse.io'].includes(url.hostname)) return;
+  const match = /^\/([\w-]+)\/jobs\/(\d+)\/?$/.exec(url.pathname);
+  if (match) return new URL(`https://boards-api.greenhouse.io/v1/boards/${match[1]}/jobs/${match[2]}`);
+}
+
+function plain(value: string) {
+  const fragment = load(value);
+  fragment('script,style,iframe,noscript').remove();
+  fragment('br').replaceWith('\n');
+  fragment('p,div,li,h1,h2,h3,h4,section').append('\n');
+  return fragment.root().text().replace(/[^\S\n]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+function jobResult(description: string, title: string) {
+  if (description.length < 80 || /^(access denied|just a moment|sign in|enable javascript)/i.test(description)) throw new Error(unreadable);
+  return { description: description.slice(0, 12000), title: title.slice(0, 200), truncated: description.length > 12000 };
+}
+
+export function extractGreenhouseJob(body: string) {
+  const { title, content } = greenhousePosting.parse(JSON.parse(body));
+  // Greenhouse returns entity-encoded markup in the content field.
+  const html = /^\s*&lt;[a-z]/i.test(content) ? load(content, {}, false).root().text() : content;
+  return jobResult(plain(html), title.trim());
+}
+
 export function publicJobUrl(value: string): URL {
   let url: URL;
   try { url = new URL(value); } catch { throw new Error('Enter a valid HTTPS job posting URL.'); }
@@ -13,11 +44,6 @@ export function isPublicAddress(address: string): boolean {
 }
 export function extractJobDescription(html: string) {
   const $ = load(html);
-  function plain(value: string) {
-    const fragment = load(value); fragment('script,style,iframe,noscript').remove();
-    fragment('br').replaceWith('\n'); fragment('p,div,li,h1,h2,h3,h4,section').append('\n');
-    return fragment.root().text().replace(/[^\S\n]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-  }
   function jobNodes(value: unknown, depth = 0): Record<string, unknown>[] {
     if (depth > 15 || !value || typeof value !== 'object') return [];
     if (Array.isArray(value)) return value.flatMap(x => jobNodes(x, depth + 1));
@@ -40,6 +66,5 @@ export function extractJobDescription(html: string) {
     for (const selector of selectors) { const element = $(selector).first(); const text = plain(element.html() || ''); if (text.length >= 120) { description = text; break; } }
     title = plain($('h1').first().text() || $('title').text());
   }
-  if (description.length < 80 || /^(access denied|just a moment|sign in|enable javascript)/i.test(description)) throw new Error('No readable job description was found. This page may require sign-in or JavaScript. Paste the job description below.');
-  return { description: description.slice(0, 12000), title: title.slice(0, 200), truncated: description.length > 12000 };
+  return jobResult(description, title);
 }

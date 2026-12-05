@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { publicJobUrl, isPublicAddress, extractJobDescription } from '../lib/job-description.ts';
+import { publicJobUrl, isPublicAddress, extractGreenhouseJob, extractJobDescription, greenhouseJobApi } from '../lib/job-description.ts';
 import { fetchJobPage } from '../lib/fetch-job.ts';
 
 test('job import rejects local/private addresses, credentials, and unsafe protocols', () => {
@@ -17,6 +17,20 @@ test('finds a JobPosting nested in a JSON-LD graph and removes HTML/scripts', ()
 test('reads visible job content when structured data is malformed', () => {
   const html = '<script type="application/ld+json">broken</script><nav>Menu</nav><main><h1>Design Intern</h1><h2>Responsibilities</h2><p>Collaborate with designers to research student needs, create accessible prototypes, and document findings. Share your portfolio and explain your process.</p></main><footer>Not part of the job</footer>';
   const result = extractJobDescription(html); assert.match(result.description, /accessible prototypes/); assert.doesNotMatch(result.description, /Menu|Not part/);
+});
+test('imports the description from a direct Greenhouse posting', () => {
+  const posting = new URL('https://job-boards.greenhouse.io/example/jobs/123?gh_src=ref');
+  assert.equal(greenhouseJobApi(posting)?.href, 'https://boards-api.greenhouse.io/v1/boards/example/jobs/123');
+  assert.equal(greenhouseJobApi(new URL('https://example.com/example/jobs/123')), undefined);
+  assert.equal(greenhouseJobApi(new URL('https://boards.greenhouse.io/example')), undefined);
+
+  const description = 'Build accessible React applications and work with our product team to write and review TypeScript.';
+  const content = `&lt;h2&gt;Responsibilities&lt;/h2&gt;&lt;p&gt;${description}&lt;/p&gt;`;
+  assert.deepEqual(extractGreenhouseJob(JSON.stringify({ title: 'Software Intern', content })), {
+    title: 'Software Intern',
+    description: `Responsibilities\n${description}`,
+    truncated: false,
+  });
 });
 test('rejects unreadable pages and reports truncation rather than hiding it', () => {
   assert.throws(() => extractJobDescription('<main>Sign in</main>'));

@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { Link2, LoaderCircle, ArrowDownToLine } from 'lucide-react';
 import { z } from 'zod';
 const resultSchema = z.object({ description: z.string().min(1), title: z.string(), source: z.string(), truncated: z.boolean() });
+const importFailed = 'We could not import this page. Try again or paste the job description below.';
 export function JobImport({ onText, onBusy }: { onText: (text: string) => void; onBusy: (busy: boolean) => void }) {
   const [url, setUrl] = useState(''); const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(''); const [error, setError] = useState('');
   async function load() {
+    if (busy) return;
     setError(''); setMessage('');
     let normalized: URL;
     try { normalized = new URL(url.trim()); if (normalized.protocol !== 'https:') throw new Error(); }
@@ -14,12 +16,15 @@ export function JobImport({ onText, onBusy }: { onText: (text: string) => void; 
     setBusy(true); onBusy(true);
     try {
       const response = await fetch('/api/job-description', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: normalized.href }), signal: AbortSignal.timeout(20000) });
-      const body: unknown = await response.json();
-      if (!response.ok) { const parsed = z.object({ error: z.string() }).safeParse(body); throw new Error(parsed.success ? parsed.data.error : 'We could not import this page. Paste the job description below.'); }
-      const result = resultSchema.parse(body);
+      const body: unknown = await response.json().catch(() => null);
+      if (!response.ok) { const parsed = z.object({ error: z.string() }).safeParse(body); throw new Error(parsed.success ? parsed.data.error : importFailed); }
+      const parsed = resultSchema.safeParse(body);
+      if (!parsed.success) throw new Error(importFailed);
+      const result = parsed.data;
+      const hostname = new URL(result.source).hostname;
       onText(result.description);
-      setMessage(`Imported from ${new URL(result.source).hostname}${result.title ? ` · ${result.title}` : ''}. ${result.truncated ? 'The first 12,000 characters were included. ' : ''}Review and edit the description below.`);
-    } catch (e) { setError(e instanceof Error && e.name !== 'TimeoutError' ? e.message : 'The page took too long to respond. Try again or paste the description below.'); }
+      setMessage(`Imported from ${hostname}${result.title ? ` · ${result.title}` : ''}. ${result.truncated ? 'The first 12,000 characters were included. ' : ''}Review and edit the description below.`);
+    } catch (e) { setError(e instanceof Error && e.name === 'TimeoutError' ? 'The page took too long to respond. Try again or paste the description below.' : e instanceof Error && e.name === 'Error' ? e.message : importFailed); }
     finally { setBusy(false); onBusy(false); }
   }
   return <div className="import-box job-import">

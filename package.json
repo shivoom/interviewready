@@ -7,6 +7,7 @@
   },
   "scripts": {
     "install:ci": "node scripts/install-ci.mjs",
+    "demo:qr": "node scripts/demo-qr.mjs",
     "dev": "next dev --webpack --port 5173",
     "build": "next build --webpack",
     "start": "next start --port 5173",
