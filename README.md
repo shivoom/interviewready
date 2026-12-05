@@ -32,7 +32,7 @@ Open the Local URL printed in the terminal (usually http://localhost:5173).
 
 ## Quick class demonstration
 
-No key is required. Leave `DEMO_MODE=true` in `.env`. Click **Try a demo**, review the fictional software engineering internship profile, and click **Begin interview**. Use **Use a fictional sample answer** for each question, then continue to the feedback report. The second question follows up on the first answer and counts toward the chosen session length. Review STAR guidance, retry a question, and open **My progress**. Demo scores and feedback are fixed, clearly labeled illustrative examples, never an AI assessment. Demo questions adapt the role and sample project name; they do not semantically analyze the resume.
+No API key is required. Leave `DEMO_MODE=true` in `.env`, then click **Try a demo** to open a fictional software engineering internship profile. Click **Begin interview** and either enter your own answers or use **Use a fictional sample answer**. The second question follows up on your first answer and counts toward the chosen session length. The report includes example scores, prepared feedback, STAR guidance, and the option to retry a question. Demo scores are illustrative. Use **Live AI** for feedback based on your answers.
 
 ## Phone demo for judges
 
@@ -49,7 +49,13 @@ In a second terminal, use the laptop’s Wi-Fi IPv4 address from its network set
 npm run demo:qr -- http://<laptop-wifi-ip>:5173
 ```
 
-Replace `<laptop-wifi-ip>` with the actual address before running the command. Open `outputs/iready-demo-qr.png` or put it on a slide. Scanning it opens the prefilled fictional profile. Judges can tap **Begin interview**, use the sample answers, and see the demo report. Keep the server running and test a scan from a phone on the same network. If the venue Wi-Fi blocks device-to-device connections, use a shared hotspot or a hosted HTTPS app URL. Regenerate the QR whenever the address changes.
+Replace `<laptop-wifi-ip>` with the actual address before running the command. The script adds `?demo=1` and writes `outputs/iready-demo-qr.png`. Scanning it opens the prefilled fictional profile. Judges can tap **Begin interview**, use the sample answers, and see the demo report. Keep the server running and test a scan from a phone on the same network. If the venue Wi-Fi blocks device-to-device connections, use a shared hotspot or a hosted HTTPS app URL. Regenerate the QR whenever the address changes.
+
+## Dictate an answer
+
+During practice, click **Dictate answer**, allow microphone access, and speak. Click **Stop dictation**, then review and edit the transcript before continuing. Dictation appends to any text already in the answer box.
+
+Your browser may send audio to its speech recognition service. If that service cannot connect, supported browsers offer **Try on-device dictation**, which may download an English language pack. You can also use your device’s voice typing in the answer box or type directly.
 
 ## Optional live AI
 
@@ -65,11 +71,17 @@ Restart the server. Select **Live AI** in setup. `/api/interview` uses the OpenA
 
 API reference: https://developers.openai.com/api/docs/guides/structured-outputs
 
+## Scoring and progress
+
+Live feedback scores each answer on four criteria using a 1–5 rubric. The overall score averages the answers and weights relevance (35%), supporting detail (30%), clarity (20%), and structure (15%). The rubric rewards specific evidence and sound reasoning and accounts for transcription artifacts when the meaning is clear. Scores are practice feedback.
+
+**My progress** shows completed sessions, answers practiced, and live sessions. For live interviews using the current rubric, it also shows the latest and best scores, a session-by-session trend, and changes in each scoring criterion. Comparisons match the role, interview type, and question count. Complete two matching live interviews to see changes. Demo sessions count toward practice activity, and earlier reports remain available in session history.
+
 ## Privacy and limitations
 
 No login, payment, or database. Starting an interview saves the position, job description, resume text, and interview settings in this browser. Open **My progress** → **Saved positions** → **Practice again** to reuse a profile, or choose **Use last saved resume** in the interview brief for a different position. The browser keeps up to 30 profiles and 30 completed session summaries. Raw answers disappear on refresh. Use **Clear saved data** to remove saved profiles, resume text, and session summaries. Storage errors are surfaced. Live mode sends the profile and answers to OpenAI; demo mode does not. The provider request uses `store:false`; provider policies still apply. No analytics are added.
 
-Practice scores are not hiring predictions and are not calibrated across roles or interview types. The prototype evaluates text only. Live output may need human review. No live provider call is needed to demonstrate the complete flow.
+The prototype evaluates answer text. Live scoring is for practice and may need human review. The complete demo works without an OpenAI request.
 
 ## Checks
 
@@ -87,7 +99,7 @@ The original hosting and Vinext scaffolding is retained, but local commands use 
 
 In the interview brief, **Upload resume** reads text-based PDF or DOCX files in the browser. Starting an interview saves the extracted text in this browser. Supports files up to 5 MB and PDFs up to 20 pages; extracted text is limited to 12,000 characters with a visible notice. Scanned PDFs require pasted text; OCR and password-protected documents are not supported. Review and edit the extracted text before starting.
 
-Paste a public HTTPS job posting URL and choose **Import** to fill the editable job description. This works without an AI key. The local `/api/job-description` endpoint prefers structured JobPosting metadata and falls back to visible job content. Sign-in-only, bot-protected, and JavaScript-only pages may require manual copy/paste. Existing text is preserved if importing fails. Imports replace the corresponding text field only after successful extraction. URLs and imported text are not saved to browser history storage by the app.
+Paste a direct public HTTPS job posting URL and choose **Import** to fill the editable job description. This works without an AI key. Direct Greenhouse links use the public Job Board API. For other sites, the importer looks for structured JobPosting metadata and then readable page content. If the posting requires sign-in or blocks the request, paste the description manually. A failed import preserves your existing text. Starting an interview saves the description in the interview profile.
 
 The importer uses bounded requests, a timeout, restricted protocols, public-IP checks, pinned DNS resolution, and validation of every redirect. The fetched page is parsed as data; scripts are not executed. It sends no browser cookies or resume content to the job website.
 
